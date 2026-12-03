@@ -130,7 +130,8 @@ services:
           memory: ${APP_MEMORY_LIMIT:-4G}
 
   dawarich_photon:
-    image: ghcr.io/rtuszik/photon-docker:latest
+    # Figée par empreinte (image du 2026-10-24, en service le 2026-12-03). Pour mettre à jour : choisir un nouveau digest, puis redéployer.
+    image: ghcr.io/rtuszik/photon-docker:latest@sha256:c5babeb0ac396b485822036cf3c69e54fb6c79d699328a4e042e11bbd6f73f1a
     container_name: dawarich_photon
     networks:
       - dawarich
