@@ -94,6 +94,10 @@ services:
       RAILS_LOG_TO_STDOUT: ${RAILS_LOG_TO_STDOUT:-true}
       SELF_HOSTED: ${SELF_HOSTED:-true}
       STORE_GEODATA: ${STORE_GEODATA:-true}
+      ### Photon (géocodage inverse) : service dawarich_photon de ce même compose. Surcharge possible dans ORGO > Environnement.
+      PHOTON_API_HOST: ${PHOTON_API_HOST:-dawarich_photon:2322}
+      PHOTON_API_USE_HTTPS: ${PHOTON_API_USE_HTTPS:-false}
+      PHOTON_API_LANGUAGE: ${PHOTON_API_LANGUAGE:-en}
       SIDEKIQ_EMBEDDED: 'true'
       WEB_CONCURRENCY: '0'
       BACKGROUND_PROCESSING_CONCURRENCY: ${BACKGROUND_PROCESSING_CONCURRENCY:-2}
