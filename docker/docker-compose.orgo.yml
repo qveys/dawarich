@@ -125,19 +125,18 @@ services:
           cpus: ${APP_CPU_LIMIT:-1.00}
           memory: ${APP_MEMORY_LIMIT:-4G}
 
-
-  photon:
+  dawarich_photon:
     image: ghcr.io/rtuszik/photon-docker:latest
-    container_name: photon
+    container_name: dawarich_photon
     networks:
       - dawarich
     volumes:
-      - photon_data:/photon/data
+      - dawarich_photon_data:/photon/data
     environment:
-      IMPORT_MODE: jsonl            # Belgique : pas d'index prêt à télécharger
-      REGION: belgium,france        # liste permise seulement en mode jsonl
-      # REVERSE_ONLY: "TRUE"        # ~60 % de disque en moins ; mode non documenté par Dawarich : à tester
-      LANGUAGES: en,fr,nl           # « en » est requis : Dawarich demande lang=en par défaut
+      IMPORT_MODE: jsonl
+      REGION: ${PHOTON_REGION:-belgium,france}
+      # REVERSE_ONLY: "TRUE"
+      LANGUAGES: ${PHOTON_LANG:-en,fr,nl}
       JAVA_PARAMS: -Xmx3g
       LOG_LEVEL: ${PHOTON_LOG_LEVEL:-INFO}
     restart: unless-stopped
@@ -158,4 +157,4 @@ volumes:
   dawarich_public:
   dawarich_watched:
   dawarich_storage:
-  photon_data:
+  dawarich_photon_data:
