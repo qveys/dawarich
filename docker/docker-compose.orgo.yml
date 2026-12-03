@@ -1,3 +1,7 @@
+# Version de base upstream Dawarich : 1.24.0
+# Mise à jour : le workflow orgo-update ouvre une PR à chaque nouvelle version stable.
+# Procédure : merger la PR, puis ORGO > Déployer. Retour arrière : repasser l'ancien numéro d'image.
+# Faire un pg_dump avant : la migration de schéma de Dawarich est irréversible sans restauration.
 # COPIE ORGO de docker/docker-compose.yml (upstream Freika/dawarich, commit 5234f3c02) + service Photon.
 # Fichier propre au fork qveys/dawarich : absent d'upstream, donc jamais écrasé par la synchro.
 # Quand upstream change son compose : comparer avec docker-compose.yml et reporter les changements ici.
@@ -54,7 +58,7 @@ services:
     # command: postgres -c config_file=/etc/postgresql/postgresql.conf # Use custom config, uncomment if you want to use a custom config
 
   dawarich_app:
-    image: freikin/dawarich:latest
+    image: freikin/dawarich:1.24.0
     container_name: dawarich_app
     volumes:
       - dawarich_public:/var/app/public
@@ -121,18 +125,19 @@ services:
           cpus: ${APP_CPU_LIMIT:-1.00}
           memory: ${APP_MEMORY_LIMIT:-4G}
 
-  dawarich_photon:
+
+  photon:
     image: ghcr.io/rtuszik/photon-docker:latest
-    container_name: dawarich_photon
+    container_name: photon
     networks:
       - dawarich
     volumes:
-      - dawarich_photon_data:/photon/data
+      - photon_data:/photon/data
     environment:
-      IMPORT_MODE: jsonl
-      REGION: ${PHOTON_REGION:-belgium,france}
-      # REVERSE_ONLY: "TRUE"
-      LANGUAGES: ${PHOTON_LANG:-en,fr,nl}
+      IMPORT_MODE: jsonl            # Belgique : pas d'index prêt à télécharger
+      REGION: belgium,france        # liste permise seulement en mode jsonl
+      # REVERSE_ONLY: "TRUE"        # ~60 % de disque en moins ; mode non documenté par Dawarich : à tester
+      LANGUAGES: en,fr,nl           # « en » est requis : Dawarich demande lang=en par défaut
       JAVA_PARAMS: -Xmx3g
       LOG_LEVEL: ${PHOTON_LOG_LEVEL:-INFO}
     restart: unless-stopped
@@ -153,4 +158,4 @@ volumes:
   dawarich_public:
   dawarich_watched:
   dawarich_storage:
-  dawarich_photon_data:
+  photon_data:
