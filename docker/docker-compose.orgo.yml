@@ -1,4 +1,4 @@
-# Version de base upstream Dawarich : 1.24.0
+# Version de base upstream Dawarich : 1.26.2
 # Mise à jour : le workflow orgo-update ouvre une PR à chaque nouvelle version stable.
 # Procédure : merger la PR, puis ORGO > Déployer. Retour arrière : repasser l'ancien numéro d'image.
 # Faire un pg_dump avant : la migration de schéma de Dawarich est irréversible sans restauration.
@@ -19,8 +19,7 @@ services:
     container_name: dawarich_redis
     command: >
       redis-server
-      --save 900 1
-      --save 300 10
+      --save 3600 1
       --appendonly no
     networks:
       - dawarich
@@ -28,7 +27,7 @@ services:
       - dawarich_shared:/data
     restart: always
     healthcheck:
-      test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
+      test: [ "CMD", "redis-cli", "-e", "ping" ]
       interval: 10s
       retries: 5
       start_period: 30s
@@ -58,7 +57,7 @@ services:
     # command: postgres -c config_file=/etc/postgresql/postgresql.conf # Use custom config, uncomment if you want to use a custom config
 
   dawarich_app:
-    image: freikin/dawarich:1.24.0
+    image: freikin/dawarich:1.26.2
     container_name: dawarich_app
     volumes:
       - dawarich_public:/var/app/public
@@ -90,14 +89,38 @@ services:
       TIME_ZONE: ${TIME_ZONE:-Europe/London}
       APPLICATION_PROTOCOL: ${APPLICATION_PROTOCOL:-http}
       PROMETHEUS_EXPORTER_ENABLED: ${PROMETHEUS_EXPORTER_ENABLED:-false}
+      ### Left as CHANGE_ME, Dawarich generates a key on first start and keeps it in the
+      ### dawarich_storage volume at /var/app/storage/secret_key_base. Replace CHANGE_ME
+      ### with that key, so it no longer depends on the volume:
+      ###   docker exec dawarich_app cat /var/app/storage/secret_key_base
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-"CHANGE_ME"}
       RAILS_LOG_TO_STDOUT: ${RAILS_LOG_TO_STDOUT:-true}
       SELF_HOSTED: ${SELF_HOSTED:-true}
       STORE_GEODATA: ${STORE_GEODATA:-true}
+<<<<<<< orgo (cette PR)
       ### Photon (géocodage inverse) : service dawarich_photon de ce même compose. Surcharge possible dans ORGO > Environnement.
       PHOTON_API_HOST: ${PHOTON_API_HOST:-dawarich_photon:2322}
       PHOTON_API_USE_HTTPS: ${PHOTON_API_USE_HTTPS:-false}
       PHOTON_API_LANGUAGE: ${PHOTON_API_LANGUAGE:-en}
+=======
+      GEOCODING_USE_MAP_MATCHING: ${GEOCODING_USE_MAP_MATCHING:-}
+      PHOTON_API_HOST: ${PHOTON_API_HOST:-}
+      PHOTON_API_KEY: ${PHOTON_API_KEY:-}
+      PHOTON_API_USE_HTTPS: ${PHOTON_API_USE_HTTPS:-}
+      PHOTON_API_LANGUAGE: ${PHOTON_API_LANGUAGE:-}
+      NOMINATIM_API_HOST: ${NOMINATIM_API_HOST:-}
+      NOMINATIM_API_KEY: ${NOMINATIM_API_KEY:-}
+      NOMINATIM_API_USE_HTTPS: ${NOMINATIM_API_USE_HTTPS:-}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+      LOCATIONIQ_API_KEY: ${LOCATIONIQ_API_KEY:-}
+      REVERSE_GEOCODING_RPS: ${REVERSE_GEOCODING_RPS:-}
+      VALHALLA_URL: ${VALHALLA_URL:-}
+      ATLAS_URL: ${ATLAS_URL:-}
+      MAP_MATCHING_PROVIDER: ${MAP_MATCHING_PROVIDER:-}
+      MAP_MATCHING_API_KEY: ${MAP_MATCHING_API_KEY:-}
+      MAP_MATCHING_ENABLED: ${MAP_MATCHING_ENABLED:-}
+      MAP_MATCHING_CONCURRENCY: ${MAP_MATCHING_CONCURRENCY:-2}
+>>>>>>> upstream 1.26.2
       SIDEKIQ_EMBEDDED: 'true'
       WEB_CONCURRENCY: '0'
       BACKGROUND_PROCESSING_CONCURRENCY: ${BACKGROUND_PROCESSING_CONCURRENCY:-2}
